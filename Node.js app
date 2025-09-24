@@ -1,0 +1,45 @@
+pipeline {
+    agent any
+
+    environment {
+        IMAGE_NAME = "yourdockerhubusername/myapp"
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                git 'https://github.com/aniketrathod1/Jenkinfile.git'
+            }
+        }
+
+        stage('Build') {
+            steps {
+                echo "Building the Docker image..."
+                sh 'docker build -t $IMAGE_NAME:latest .'
+            }
+        }
+
+        stage('Test') {
+            steps {
+                echo "Running tests..."
+                sh 'echo "Add your test commands here"'
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                echo "Pushing Docker image to DockerHub..."
+                withCredentials([usernamePassword(credentialsId: 'dockerhub-creds', passwordVariable: 'DOCKERHUB_PASS', usernameVariable: 'DOCKERHUB_USER')]) {
+                    sh 'echo $DOCKERHUB_PASS | docker login -u $DOCKERHUB_USER --password-stdin'
+                    sh 'docker push $IMAGE_NAME:latest'
+                }
+            }
+        }
+    }
+
+    post {
+        always {
+            echo 'Pipeline finished!'
+        }
+    }
+}
